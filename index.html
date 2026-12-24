@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Life Wealth OS — Demo Template (MIT)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .tab-btn { transition: all 0.15s ease; }
+    .tab-btn.active { background-color: #0f172a; color: #f8fafc; box-shadow: 0 1px 3px rgba(15,23,42,0.18); }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.9rem; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+    .toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+    input[type=range] { accent-color: #4f46e5; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shrink-0">LW</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="appTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">Life Wealth OS</h1>
+            <span id="modeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p id="appSubtitle" class="text-xs text-slate-500 truncate"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 no-print flex-wrap">
+        <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+          <span>Import JSON</span>
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="exportJsonBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+          Export JSON
+        </button>
+        <button id="exportCsvBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white">
+          Export CSV
+        </button>
+        <button id="resetDataBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50" title="Reset localStorage edits">
+          Reset
+        </button>
+      </div>
+    </div>
+    <!-- Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2.5 no-print overflow-x-auto">
+      <nav class="flex items-center gap-1.5 min-w-max" role="tablist">
+        <button data-tab="overview" class="tab-btn active text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Overview</button>
+        <button data-tab="quant" class="tab-btn text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Financial &amp; Quant</button>
+        <button data-tab="life" class="tab-btn text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Non-Financial Capital</button>
+        <button data-tab="modules" class="tab-btn text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Modules &amp; Verification</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Toast -->
+    <div id="toast" class="toast fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+    <!-- TAB: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-4">
+          <div class="text-xs font-medium text-slate-500">Financial Capital Total</div>
+          <div id="kpiTotalFinancial" class="text-2xl font-extrabold text-slate-900 mt-1">-</div>
+          <div id="kpiTotalSplit" class="text-[11px] text-slate-500 mt-1.5">-</div>
+        </div>
+        <div class="card p-4">
+          <div class="text-xs font-medium text-slate-500">Emergency Fund (Tier A)</div>
+          <div id="kpiEmergency" class="text-2xl font-extrabold text-emerald-600 mt-1">-</div>
+          <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
+            <div id="kpiEmergencyBar" class="bg-emerald-500 h-1.5 rounded-full transition-all" style="width: 0%"></div>
+          </div>
+          <div id="kpiEmergencyNote" class="text-[11px] text-slate-500 mt-1">-</div>
+        </div>
+        <div class="card p-4">
+          <div class="text-xs font-medium text-slate-500">Quant Risk &amp; Real Fee</div>
+          <div id="kpiRealFee" class="text-2xl font-extrabold text-indigo-600 mt-1">-</div>
+          <div id="kpiFeeNote" class="text-[11px] text-slate-500 mt-1.5">-</div>
+        </div>
+        <div class="card p-4">
+          <div class="text-xs font-medium text-slate-500">Life Capital Index (0–100)</div>
+          <div id="kpiLifeIndex" class="text-2xl font-extrabold text-violet-600 mt-1">-</div>
+          <div id="kpiLifeNote" class="text-[11px] text-slate-500 mt-1.5">-</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-900">Liquidity Ladder (Tier A–D)</h2>
+            <span class="text-[11px] text-slate-500">Crisis drawdown order: A → B(ISA) → C</span>
+          </div>
+          <div id="liquidityLadderList" class="space-y-3"></div>
+          <div class="relative h-48 mt-4">
+            <canvas id="liquidityChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-900">Hypothetical Stress Test Scenarios</h2>
+            <span class="text-[11px] text-slate-500">Educational only — not advice</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="stressChart"></canvas>
+          </div>
+          <div id="stressTableWrap" class="mt-3 overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: FINANCIAL & QUANT -->
+    <section id="tab-quant" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-1">Total Asset Allocation</h2>
+          <p class="text-xs text-slate-500 mb-3">Consolidated breakdown across liquid, investment, policy, and long-term reserves.</p>
+          <div class="relative h-72">
+            <canvas id="allocationChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-1">ETF Real Total Cost vs Headline Fee (%)</h2>
+          <p class="text-xs text-slate-500 mb-3">Compares headline management fee against full real expense ratio (실부담비용).</p>
+          <div class="relative h-72">
+            <canvas id="feeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Runway Calculator -->
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Emergency Fund Runway Calculator</h2>
+            <p class="text-xs text-slate-500">Excludes pending inflows (unpaid wages/refunds) when judging safety stage.</p>
+          </div>
+          <span id="runwayStageBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800">-</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600">Tier A Cash (KRW)</span>
+            <input id="calcCash" type="number" step="10000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600">Monthly Fixed Net (KRW)</span>
+            <input id="calcFixed" type="number" step="10000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600">Monthly Variable (KRW)</span>
+            <input id="calcVar" type="number" step="10000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600">Monthly Mandatory Saving</span>
+            <input id="calcSave" type="number" step="10000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+          <div class="rounded-lg bg-slate-50 p-3 border border-slate-200">
+            <div class="text-[11px] text-slate-500">Total Outflow / mo</div>
+            <div id="outMonthlyTotal" class="text-lg font-bold text-slate-900">-</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 p-3 border border-slate-200">
+            <div class="text-[11px] text-slate-500">Fixed-Only Runway</div>
+            <div id="outFixedRunway" class="text-lg font-bold text-emerald-600">-</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 p-3 border border-slate-200">
+            <div class="text-[11px] text-slate-500">Total-Outflow Runway</div>
+            <div id="outTotalRunway" class="text-lg font-bold text-indigo-600">-</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 p-3 border border-slate-200">
+            <div class="text-[11px] text-slate-500">Gap to 1st Goal</div>
+            <div id="outGoalGap" class="text-lg font-bold text-rose-600">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5/25 Rebalancing Simulator -->
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">5/25 Band Rebalancing Simulator</h2>
+            <p class="text-xs text-slate-500">Tolerance band = MIN(5%p, Target × 25%). Cash-flow buy-only priority first.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-medium text-slate-600">New Cash (KRW):</label>
+            <input id="rebalCash" type="number" step="50000" value="300000" class="w-32 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-3 font-semibold">ETF / Ticker</th>
+                <th class="py-2 px-2 text-right font-semibold">Value</th>
+                <th class="py-2 px-2 text-right font-semibold">Actual %</th>
+                <th class="py-2 px-2 text-right font-semibold">Target %</th>
+                <th class="py-2 px-2 text-right font-semibold">Drift</th>
+                <th class="py-2 px-2 text-right font-semibold">5/25 Band</th>
+                <th class="py-2 px-2 text-right font-semibold">Real Fee</th>
+                <th class="py-2 pl-3 text-right font-semibold">Buy-Only Alloc</th>
+                <th class="py-2 pl-3 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody id="rebalTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="etfSummaryFoot" class="mt-3 text-[11px] text-slate-500"></div>
+      </div>
+    </section>
+
+    <!-- TAB: NON-FINANCIAL CAPITAL -->
+    <section id="tab-life" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-1">Holistic Life Capital Radar</h2>
+          <p class="text-xs text-slate-500 mb-3">Current vs Target scores across 6 non-financial dimensions (stored in localStorage only).</p>
+          <div class="relative h-80">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Dimension Trackers</h2>
+            <span id="lifeCompositeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">-</span>
+          </div>
+          <div id="lifeSlidersWrap" class="space-y-3.5"></div>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Action Milestones &amp; Habits</h2>
+            <p class="text-xs text-slate-500">General, privacy-safe milestones. Zero private contacts or clinic/health records.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="newMilestoneInput" type="text" placeholder="Add a milestone..." class="text-xs rounded-lg border border-slate-300 px-3 py-1.5 w-48 sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="addMilestoneBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800">Add</button>
+          </div>
+        </div>
+        <ul id="milestoneList" class="divide-y divide-slate-100"></ul>
+      </div>
+    </section>
+
+    <!-- TAB: MODULES & VERIFICATION -->
+    <section id="tab-modules" class="tab-panel hidden space-y-6">
+      <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
+        <div class="text-xs font-bold text-indigo-900 uppercase tracking-wide">Formal Verification Boundary (Lean 4)</div>
+        <p class="text-xs text-indigo-800 mt-1 leading-relaxed">
+          Lean 4 formal verification checks <strong>internal algebraic and logical invariants only</strong> (e.g., weight sums = 1, non-negativity, emergency-fund stage thresholds, fee aggregation). It does <strong>NOT</strong> validate market forecasts, empirical alpha, tax/legal eligibility, or medical/longevity outcomes.
+        </p>
+      </div>
+
+      <div class="card p-5">
+        <h2 class="text-sm font-bold text-slate-900 mb-3">Connected Architecture</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div class="font-bold text-slate-800">1. Data Layer (Local-First)</div>
+            <p class="text-slate-600 mt-1">Static JSON snapshot or user-imported CSV/JSON persisted solely in browser <code>localStorage</code>. Zero backend servers or API keys required.</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div class="font-bold text-slate-800">2. Quant &amp; Verification Layer</div>
+            <p class="text-slate-600 mt-1">Integrates with Python/Rust quant toolkits (HHI, VaR/CVaR, real-fee audits) and optional pure Lean 4 algebraic invariant proofs.</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div class="font-bold text-slate-800">3. Life Capital &amp; Governance</div>
+            <p class="text-slate-600 mt-1">Balances financial liquidity with Longevity, Network, Knowledge, OSS leverage, Focus, and Civic contribution.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Connected Repositories Directory</h2>
+          <span id="moduleCountBadge" class="text-[11px] font-medium text-slate-500">-</span>
+        </div>
+        <div id="modulesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-[11px] text-slate-400">
+    Life Wealth OS · Local-first holistic financial &amp; life capital dashboard · MIT open-source architecture · Not investment, tax, legal, or medical advice.
+  </footer>
+
+  <script>
+    let DEFAULT_DATA = null;
+    const DATA_URL = './data/demo.json';
+    const STORAGE_KEY = 'life_wealth_os_state_public';
+
+    let state = null;
+    let charts = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.summary && Array.isArray(parsed.etfs)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function fmtKRW(n) {
+      const val = Number.isFinite(n) ? Math.round(n) : 0;
+      return '₩' + val.toLocaleString('ko-KR');
+    }
+
+    function fmtPct(n, d = 1) {
+      const val = Number.isFinite(n) ? n : 0;
+      return val.toFixed(d) + '%';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function renderHeader() {
+      document.getElementById('appTitle').textContent = state.meta.title;
+      document.getElementById('appSubtitle').textContent = state.meta.subtitle;
+      const badge = document.getElementById('modeBadge');
+      if (state.meta.mode === 'private') {
+        badge.textContent = 'PRIVATE SNAPSHOT';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+      } else {
+        badge.textContent = 'OPEN DEMO TEMPLATE (MIT)';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+      }
+    }
+
+    function calcEtfMetrics() {
+      const totalEtf = state.etfs.reduce((s, e) => s + Number(e.value || 0), 0);
+      const wHeadline = totalEtf > 0 ? state.etfs.reduce((s, e) => s + (e.value / totalEtf) * e.headlineFee, 0) : 0;
+      const wReal = totalEtf > 0 ? state.etfs.reduce((s, e) => s + (e.value / totalEtf) * e.realFee, 0) : 0;
+      const annualCost = state.etfs.reduce((s, e) => s + e.value * (e.realFee / 100), 0);
+      const hhi = totalEtf > 0 ? state.etfs.reduce((s, e) => s + Math.pow((e.value / totalEtf) * 100, 2), 0) : 0;
+      const effN = hhi > 0 ? 10000 / hhi : 0;
+      return { totalEtf, wHeadline, wReal, annualCost, hhi, effN };
+    }
+
+    function calcLifeIndex() {
+      const dims = state.nonFinancial.dimensions || [];
+      if (!dims.length) return 0;
+      return dims.reduce((s, d) => s + Number(d.current || 0), 0) / dims.length;
+    }
+
+    function renderOverview() {
+      const s = state.summary;
+      const m = calcEtfMetrics();
+      const lifeIdx = calcLifeIndex();
+
+      document.getElementById('kpiTotalFinancial').textContent = fmtKRW(s.totalFinancial);
+      document.getElementById('kpiTotalSplit').textContent = `App: ${fmtKRW(s.appSnapshotTotal)} · Off-app: ${fmtKRW(s.offAppTotal)}`;
+
+      const pctFunded = s.goal1 > 0 ? Math.min(100, (s.tierA_Cash / s.goal1) * 100) : 0;
+      document.getElementById('kpiEmergency').textContent = fmtKRW(s.tierA_Cash);
+      document.getElementById('kpiEmergencyBar').style.width = pctFunded.toFixed(1) + '%';
+      const outflow = Math.max(1, s.monthlyFixedNet + s.monthlyVariable + s.monthlySaving);
+      document.getElementById('kpiEmergencyNote').textContent = `${pctFunded.toFixed(1)}% of 1st goal · ${(s.tierA_Cash / outflow).toFixed(1)} mo runway`;
+
+      document.getElementById('kpiRealFee').textContent = m.wReal.toFixed(4) + '%';
+      const mult = m.wHeadline > 0 ? (m.wReal / m.wHeadline).toFixed(2) : '0.00';
+      document.getElementById('kpiFeeNote').textContent = `${mult}x headline (${m.wHeadline.toFixed(4)}%) · Est. ${fmtKRW(m.annualCost)}/yr · N_eff ${m.effN.toFixed(2)}`;
+
+      document.getElementById('kpiLifeIndex').textContent = lifeIdx.toFixed(1) + ' / 100';
+      document.getElementById('kpiLifeNote').textContent = `${state.nonFinancial.dimensions.length} non-financial dimensions tracked`;
+
+      // Liquidity ladder list
+      const totalLiq = state.liquidityTiers.reduce((acc, t) => acc + t.amount, 0) || 1;
+      const list = document.getElementById('liquidityLadderList');
+      list.innerHTML = state.liquidityTiers.map(t => {
+        const p = (t.amount / totalLiq) * 100;
+        return `<div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-800">${t.tier} · ${t.label}</span>
+            <span class="font-bold text-slate-900">${fmtKRW(t.amount)} <span class="text-slate-400 font-normal">(${p.toFixed(1)}%)</span></span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2">
+            <div class="h-2 rounded-full" style="width:${Math.max(1.5, p).toFixed(1)}%; background:${t.color}"></div>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${t.note}</div>
+        </div>`;
+      }).join('');
+
+      // Liquidity chart
+      destroyChart('liquidity');
+      charts.liquidity = new Chart(document.getElementById('liquidityChart'), {
+        type: 'bar',
+        data: {
+          labels: state.liquidityTiers.map(t => t.tier),
+          datasets: [{
+            label: 'KRW',
+            data: state.liquidityTiers.map(t => t.amount),
+            backgroundColor: state.liquidityTiers.map(t => t.color),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtKRW(c.raw) } } },
+          scales: { y: { ticks: { callback: v => (v / 1000000).toFixed(0) + 'M', font: { size: 10 } } } }
+        }
+      });
+
+      // Stress chart
+      destroyChart('stress');
+      charts.stress = new Chart(document.getElementById('stressChart'), {
+        type: 'bar',
+        data: {
+          labels: state.stressScenarios.map(sc => sc.name),
+          datasets: [{
+            label: 'App Snapshot Δ (%)',
+            data: state.stressScenarios.map(sc => sc.pct),
+            backgroundColor: state.stressScenarios.map(sc => sc.pct >= 0 ? '#10b981' : '#f43f5e'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw.toFixed(2)}%` } } },
+          scales: { y: { ticks: { callback: v => v + '%', font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+        }
+      });
+
+      // Stress table
+      document.getElementById('stressTableWrap').innerHTML = `
+        <table class="w-full text-[11px] text-left border-collapse">
+          <thead><tr class="border-b border-slate-200 text-slate-500">
+            <th class="py-1.5 font-semibold">Scenario</th>
+            <th class="py-1.5 text-right font-semibold">Fund</th>
+            <th class="py-1.5 text-right font-semibold">ETF</th>
+            <th class="py-1.5 text-right font-semibold">Est. Impact</th>
+          </tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            ${state.stressScenarios.map(sc => `<tr>
+              <td class="py-1.5 text-slate-700">${sc.name}</td>
+              <td class="py-1.5 text-right text-slate-600">${(sc.fundShock*100).toFixed(0)}%</td>
+              <td class="py-1.5 text-right text-slate-600">${(sc.etfShock*100).toFixed(0)}%</td>
+              <td class="py-1.5 text-right font-semibold ${sc.delta >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtKRW(sc.delta)} (${sc.pct.toFixed(2)}%)</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderQuant() {
+      // Allocation Donut
+      destroyChart('allocation');
+      charts.allocation = new Chart(document.getElementById('allocationChart'), {
+        type: 'doughnut',
+        data: {
+          labels: state.allocations.map(a => a.name),
+          datasets: [{
+            data: state.allocations.map(a => a.amount),
+            backgroundColor: state.allocations.map(a => a.color),
+            borderWidth: 1.5,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: { callbacks: { label: c => `${c.label}: ${fmtKRW(c.raw)}` } }
+          }
+        }
+      });
+
+      // Fee Comparison Bar
+      destroyChart('fee');
+      charts.fee = new Chart(document.getElementById('feeChart'), {
+        type: 'bar',
+        data: {
+          labels: state.etfs.map(e => e.ticker),
+          datasets: [
+            { label: 'Headline Fee (%)', data: state.etfs.map(e => e.headlineFee), backgroundColor: '#94a3b8', borderRadius: 4 },
+            { label: 'Real Total Fee (%)', data: state.etfs.map(e => e.realFee), backgroundColor: '#4f46e5', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: { y: { ticks: { callback: v => v.toFixed(2) + '%', font: { size: 10 } } } }
+        }
+      });
+
+      // Init calculator inputs
+      document.getElementById('calcCash').value = state.summary.tierA_Cash;
+      document.getElementById('calcFixed').value = state.summary.monthlyFixedNet;
+      document.getElementById('calcVar').value = state.summary.monthlyVariable;
+      document.getElementById('calcSave').value = state.summary.monthlySaving;
+      updateRunwayCalc();
+      updateRebalTable();
+    }
+
+    function updateRunwayCalc() {
+      const cash = Math.max(0, Number(document.getElementById('calcCash').value) || 0);
+      const fixed = Math.max(0, Number(document.getElementById('calcFixed').value) || 0);
+      const vari = Math.max(0, Number(document.getElementById('calcVar').value) || 0);
+      const sav = Math.max(0, Number(document.getElementById('calcSave').value) || 0);
+      const total = fixed + vari + sav;
+
+      document.getElementById('outMonthlyTotal').textContent = fmtKRW(total);
+      document.getElementById('outFixedRunway').textContent = fixed > 0 ? (cash / fixed).toFixed(1) + ' mo' : '∞';
+      document.getElementById('outTotalRunway').textContent = total > 0 ? (cash / total).toFixed(1) + ' mo' : '∞';
+      const gap = Math.max(0, state.summary.goal1 - cash);
+      document.getElementById('outGoalGap').textContent = gap > 0 ? fmtKRW(gap) : 'Goal Met';
+
+      const badge = document.getElementById('runwayStageBadge');
+      if (cash < state.summary.goal1) {
+        badge.textContent = 'Stage 1 · Emergency Defense (100% Cash)';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-rose-100 text-rose-700';
+      } else if (cash < state.summary.goal2) {
+        badge.textContent = 'Stage 2 · Balanced (Cash 50 / Study 20 / Inv 30)';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+      } else if (cash < state.summary.goal3) {
+        badge.textContent = 'Stage 3 · Accumulation (Cash 20 / Inv 80)';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700';
+      } else {
+        badge.textContent = 'Stage 4 · Full Compounding (ISA 80 / Pension 20)';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700';
+      }
+    }
+
+    function updateRebalTable() {
+      const newCash = Math.max(0, Number(document.getElementById('rebalCash').value) || 0);
+      const m = calcEtfMetrics();
+      const postTotal = m.totalEtf + newCash;
+
+      const shortfalls = state.etfs.map(e => Math.max(0, e.target * postTotal - e.value));
+      const sumShort = shortfalls.reduce((a, b) => a + b, 0);
+
+      document.getElementById('rebalTableBody').innerHTML = state.etfs.map((e, i) => {
+        const w = m.totalEtf > 0 ? e.value / m.totalEtf : 0;
+        const drift = (w - e.target) * 100;
+        const band = Math.min(5.0, e.target * 25.0);
+        const breach = Math.abs(drift) > band;
+        const buyAlloc = sumShort > 0 ? (shortfalls[i] / sumShort) * newCash : 0;
+        return `<tr>
+          <td class="py-2 pr-3"><div class="font-semibold text-slate-900">${e.name}</div><div class="text-[10px] text-slate-500">${e.ticker} · ${e.role}</div></td>
+          <td class="py-2 px-2 text-right font-medium">${fmtKRW(e.value)}</td>
+          <td class="py-2 px-2 text-right">${(w*100).toFixed(2)}%</td>
+          <td class="py-2 px-2 text-right">${(e.target*100).toFixed(1)}%</td>
+          <td class="py-2 px-2 text-right ${Math.abs(drift) < 1 ? 'text-slate-600' : 'text-amber-600 font-semibold'}">${drift >= 0 ? '+' : ''}${drift.toFixed(2)}%p</td>
+          <td class="py-2 px-2 text-right text-slate-500">±${band.toFixed(2)}%p</td>
+          <td class="py-2 px-2 text-right font-semibold ${e.realFee > 0.35 ? 'text-rose-600' : 'text-slate-700'}">${e.realFee.toFixed(4)}%</td>
+          <td class="py-2 pl-3 text-right font-bold text-indigo-600">${newCash > 0 ? fmtKRW(buyAlloc) : '-'}</td>
+          <td class="py-2 pl-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${breach ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${breach ? 'Rebalance' : 'In Band'}</span></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('etfSummaryFoot').textContent =
+        `ETF Total: ${fmtKRW(m.totalEtf)} (Cash buffer: ${fmtKRW(state.isaCash || 0)}) · HHI: ${m.hhi.toFixed(1)} (Effective N: ${m.effN.toFixed(2)}) · Weighted Headline Fee: ${m.wHeadline.toFixed(4)}% · Weighted Real Fee: ${m.wReal.toFixed(4)}% (Est. ${fmtKRW(m.annualCost)}/yr)`;
+    }
+
+    function renderLife() {
+      const dims = state.nonFinancial.dimensions;
+      const idx = calcLifeIndex();
+      document.getElementById('lifeCompositeBadge').textContent = `Composite: ${idx.toFixed(1)} / 100`;
+
+      destroyChart('radar');
+      charts.radar = new Chart(document.getElementById('radarChart'), {
+        type: 'radar',
+        data: {
+          labels: dims.map(d => d.label),
+          datasets: [
+            { label: 'Current', data: dims.map(d => d.current), backgroundColor: 'rgba(99,102,241,0.22)', borderColor: '#6366f1', pointBackgroundColor: '#4f46e5', borderWidth: 2 },
+            { label: 'Target', data: dims.map(d => d.target), backgroundColor: 'rgba(16,185,129,0.08)', borderColor: '#10b981', borderDash: [4, 4], pointRadius: 2, borderWidth: 1.5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { r: { min: 0, max: 100, ticks: { stepSize: 20, font: { size: 9 } }, pointLabels: { font: { size: 10 } } } },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+        }
+      });
+
+      const wrap = document.getElementById('lifeSlidersWrap');
+      wrap.innerHTML = dims.map((d, i) => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-800">${d.label}</span>
+            <span class="font-bold text-indigo-600"><span id="dimVal-${i}">${d.current}</span> / ${d.target}</span>
+          </div>
+          <input type="range" min="0" max="100" value="${d.current}" data-dim-idx="${i}" class="life-slider w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+          <div class="text-[11px] text-slate-500 mt-0.5">${d.note}</div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.life-slider').forEach(inp => {
+        inp.addEventListener('input', (ev) => {
+          const i = Number(ev.target.dataset.dimIdx);
+          const v = Number(ev.target.value);
+          state.nonFinancial.dimensions[i].current = v;
+          saveState();
+          document.getElementById('dimVal-' + i).textContent = v;
+          const newIdx = calcLifeIndex();
+          document.getElementById('lifeCompositeBadge').textContent = `Composite: ${newIdx.toFixed(1)} / 100`;
+          document.getElementById('kpiLifeIndex').textContent = newIdx.toFixed(1) + ' / 100';
+          if (charts.radar) {
+            charts.radar.data.datasets[0].data[i] = v;
+            charts.radar.update();
+          }
+        });
+      });
+
+      renderMilestones();
+    }
+
+    function renderMilestones() {
+      const list = document.getElementById('milestoneList');
+      list.innerHTML = state.nonFinancial.milestones.map((ms, i) => `
+        <li class="py-2.5 flex items-center justify-between gap-3">
+          <label class="flex items-center gap-2.5 cursor-pointer min-w-0">
+            <input type="checkbox" data-ms-idx="${i}" ${ms.done ? 'checked' : ''} class="ms-check w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${ms.category}</span>
+            <span class="text-xs ${ms.done ? 'line-through text-slate-400' : 'text-slate-800'} truncate">${ms.title}</span>
+          </label>
+          <button data-ms-del="${i}" class="ms-del text-[11px] text-slate-400 hover:text-rose-600 px-1.5">✕</button>
+        </li>
+      `).join('');
+
+      list.querySelectorAll('.ms-check').forEach(cb => {
+        cb.addEventListener('change', (ev) => {
+          const i = Number(ev.target.dataset.msIdx);
+          state.nonFinancial.milestones[i].done = ev.target.checked;
+          saveState();
+          renderMilestones();
+        });
+      });
+      list.querySelectorAll('.ms-del').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          const i = Number(ev.target.dataset.msDel);
+          state.nonFinancial.milestones.splice(i, 1);
+          saveState();
+          renderMilestones();
+        });
+      });
+    }
+
+    function renderModules() {
+      const mods = state.modules || [];
+      document.getElementById('moduleCountBadge').textContent = `${mods.length} connected repositories`;
+      document.getElementById('modulesGrid').innerHTML = mods.map(m => `
+        <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="block rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm p-4 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs text-slate-900 truncate">${m.name}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${m.visibility === 'Private' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">${m.visibility}</span>
+          </div>
+          <div class="text-[10px] font-medium text-indigo-600 mt-1">${m.category} · ${m.stack}</div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">${m.desc}</p>
+        </a>
+      `).join('');
+    }
+
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        delete charts[key];
+      }
+    }
+
+    function setupTabs() {
+      const btns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          panels.forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + target));
+          if (target === 'overview') renderOverview();
+          if (target === 'quant') renderQuant();
+          if (target === 'life') renderLife();
+          if (target === 'modules') renderModules();
+        });
+      });
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function setupActions() {
+      ['calcCash', 'calcFixed', 'calcVar', 'calcSave'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateRunwayCalc);
+      });
+      document.getElementById('rebalCash').addEventListener('input', updateRebalTable);
+
+      document.getElementById('addMilestoneBtn').addEventListener('click', () => {
+        const inp = document.getElementById('newMilestoneInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        state.nonFinancial.milestones.push({ id: 'm' + Date.now(), category: 'Custom', title: val, done: false });
+        inp.value = '';
+        saveState();
+        renderMilestones();
+        showToast('Milestone added');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        downloadFile(JSON.stringify(state, null, 2), `life-wealth-os-${state.meta.mode}.json`, 'application/json');
+        showToast('Exported JSON snapshot');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const rows = [['Name', 'Ticker', 'Shares', 'Price', 'Value', 'TargetWeight', 'HeadlineFeePct', 'RealFeePct', 'Status']];
+        state.etfs.forEach(e => rows.push([e.name, e.ticker, e.shares, e.price, e.value, e.target, e.headlineFee, e.realFee, e.status]));
+        const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+        downloadFile('\uFEFF' + csv, `life-wealth-os-etfs-${state.meta.mode}.csv`, 'text/csv;charset=utf-8');
+        showToast('Exported ETF CSV');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed.summary || !Array.isArray(parsed.etfs)) {
+              showToast('Invalid JSON schema');
+              return;
+            }
+            state = parsed;
+            saveState();
+            renderHeader();
+            renderOverview();
+            renderQuant();
+            renderLife();
+            renderModules();
+            showToast('Imported JSON snapshot');
+          } catch (e) {
+            showToast('Failed to parse JSON');
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = '';
+      });
+
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        renderHeader();
+        renderOverview();
+        renderQuant();
+        renderLife();
+        renderModules();
+        showToast('Reset to default snapshot');
+      });
+    }
+
+    async function init() {
+      try {
+        const res = await fetch(DATA_URL, { cache: 'no-store' });
+        if (res.ok) DEFAULT_DATA = await res.json();
+      } catch (e) {}
+      state = loadState();
+      if (!state) {
+        document.getElementById('appSubtitle').textContent = 'Use Import JSON to load a snapshot locally.';
+        return;
+      }
+      renderHeader();
+      setupTabs();
+      setupActions();
+      renderOverview();
+      renderModules();
+    }
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
