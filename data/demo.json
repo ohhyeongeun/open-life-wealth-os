@@ -1,0 +1,332 @@
+{
+  "meta": {
+    "mode": "demo",
+    "title": "Open Life Wealth OS — Demo Template (MIT)",
+    "subtitle": "Holistic Financial, Quant & Non-Financial Life Capital Dashboard · Local-First (No Backend)",
+    "asOf": "2026-Q4 (Demo Snapshot)",
+    "offAppAsOf": "2026-Q4 (Demo)",
+    "currency": "KRW",
+    "ownerHandle": "demo-user"
+  },
+  "summary": {
+    "totalFinancial": 42000000,
+    "appSnapshotTotal": 18000000,
+    "offAppTotal": 24000000,
+    "tierA_Cash": 2400000,
+    "pendingInflows": 500000,
+    "pendingNote": "Sample pending stipend (excluded from immediate emergency fund check)",
+    "goal1": 3000000,
+    "goal2": 6000000,
+    "goal3": 9000000,
+    "monthlyFixedNet": 650000,
+    "monthlyFixedGross": 900000,
+    "monthlyVariable": 250000,
+    "monthlySaving": 100000,
+    "monthlyScholarshipAssumed": 1500000,
+    "appHHI": 3620.0,
+    "appEffectiveN": 2.76,
+    "isaHHI": 2860.0,
+    "isaEffectiveN": 3.5,
+    "overseasEtfTotal": 10600000
+  },
+  "liquidityTiers": [
+    {
+      "tier": "Tier A",
+      "label": "Immediate Cash (D+0)",
+      "amount": 2400000,
+      "note": "High-yield parking account (sample)",
+      "color": "#10b981"
+    },
+    {
+      "tier": "Tier B",
+      "label": "Semi-Liquid (~3d)",
+      "amount": 10600000,
+      "note": "Tax-advantaged ETF account + pension ETF (sample)",
+      "color": "#6366f1"
+    },
+    {
+      "tier": "Tier C",
+      "label": "Penalty / Lock-in",
+      "amount": 5000000,
+      "note": "Housing saving + 20Y treasury bond (sample)",
+      "color": "#f59e0b"
+    },
+    {
+      "tier": "Tier D",
+      "label": "Long-Term Illiquid",
+      "amount": 24000000,
+      "note": "Long-term annuity reserve + public pension (sample)",
+      "color": "#64748b"
+    }
+  ],
+  "allocations": [
+    {
+      "name": "Long-Term Annuity Reserve (Demo)",
+      "category": "Long-Term",
+      "amount": 18000000,
+      "tier": "Tier D",
+      "color": "#475569"
+    },
+    {
+      "name": "Tax-Advantaged ETF Account (Demo)",
+      "category": "Global ETF",
+      "amount": 9600000,
+      "tier": "Tier B",
+      "color": "#6366f1"
+    },
+    {
+      "name": "Public Pension (Demo)",
+      "category": "Pension",
+      "amount": 6000000,
+      "tier": "Tier D",
+      "color": "#64748b"
+    },
+    {
+      "name": "Housing Savings (Demo)",
+      "category": "Policy Saving",
+      "amount": 3500000,
+      "tier": "Tier C",
+      "color": "#f59e0b"
+    },
+    {
+      "name": "High-Yield Parking Cash (Demo)",
+      "category": "Cash",
+      "amount": 2400000,
+      "tier": "Tier A",
+      "color": "#10b981"
+    },
+    {
+      "name": "Long-Term Bond (Demo)",
+      "category": "Bond",
+      "amount": 1500000,
+      "tier": "Tier C",
+      "color": "#14b8a6"
+    },
+    {
+      "name": "Retirement ETF Account (Demo)",
+      "category": "Global ETF",
+      "amount": 1000000,
+      "tier": "Tier B",
+      "color": "#8b5cf6"
+    }
+  ],
+  "etfs": [
+    {
+      "name": "Core US Index ETF (Demo)",
+      "ticker": "DEMO-US",
+      "shares": 120,
+      "price": 28000,
+      "value": 3360000,
+      "pnl": 210000,
+      "target": 0.35,
+      "headlineFee": 0.015,
+      "realFee": 0.092,
+      "role": "Core Equity",
+      "status": "Hold (Low Cost)"
+    },
+    {
+      "name": "Dividend Growth ETF (Demo)",
+      "ticker": "DEMO-DIV",
+      "shares": 210,
+      "price": 14000,
+      "value": 2940000,
+      "pnl": 84000,
+      "target": 0.3,
+      "headlineFee": 0.02,
+      "realFee": 0.115,
+      "role": "Dividend / Cashflow",
+      "status": "Hold (Core Income)"
+    },
+    {
+      "name": "Global All-Cap ETF (Demo)",
+      "ticker": "DEMO-GLB",
+      "shares": 150,
+      "price": 12000,
+      "value": 1800000,
+      "pnl": 45000,
+      "target": 0.2,
+      "headlineFee": 0.18,
+      "realFee": 0.31,
+      "role": "Global Diversifier",
+      "status": "Review Fee Ratio"
+    },
+    {
+      "name": "Momentum Factor ETF (Demo)",
+      "ticker": "DEMO-MOM",
+      "shares": 150,
+      "price": 10000,
+      "value": 1500000,
+      "pnl": 90000,
+      "target": 0.15,
+      "headlineFee": 0.12,
+      "realFee": 0.54,
+      "role": "Satellite Factor",
+      "status": "Monitor Quarterly"
+    }
+  ],
+  "isaCash": 0,
+  "stressScenarios": [
+    {
+      "name": "Mild Pullback (-15% Equity)",
+      "fundShock": -0.05,
+      "etfShock": -0.15,
+      "bondShock": 0.0,
+      "delta": -1590000,
+      "pct": -8.83
+    },
+    {
+      "name": "Equity Crash (-35% Equity)",
+      "fundShock": -0.15,
+      "etfShock": -0.35,
+      "bondShock": 0.02,
+      "delta": -3680000,
+      "pct": -20.44
+    },
+    {
+      "name": "Illiquid Shock (-20% Fund)",
+      "fundShock": -0.2,
+      "etfShock": -0.2,
+      "bondShock": 0.0,
+      "delta": -2420000,
+      "pct": -13.44
+    },
+    {
+      "name": "Mild Rally (+15% Equity)",
+      "fundShock": 0.05,
+      "etfShock": 0.15,
+      "bondShock": 0.03,
+      "delta": 1635000,
+      "pct": 9.08
+    }
+  ],
+  "nonFinancial": {
+    "dimensions": [
+      {
+        "id": "longevity",
+        "label": "Longevity & Vitality",
+        "current": 72,
+        "target": 90,
+        "note": "Sleep, exercise, and daily energy budget (no medical records)"
+      },
+      {
+        "id": "network",
+        "label": "Social & Network Capital",
+        "current": 65,
+        "target": 85,
+        "note": "Trust & reciprocity index (no private contacts stored)"
+      },
+      {
+        "id": "knowledge",
+        "label": "Knowledge & Research",
+        "current": 78,
+        "target": 92,
+        "note": "Papers, notes, certifications, domain mastery"
+      },
+      {
+        "id": "oss",
+        "label": "Digital & OSS Leverage",
+        "current": 80,
+        "target": 90,
+        "note": "Reusable scripts, tools, public repositories"
+      },
+      {
+        "id": "focus",
+        "label": "Focus & Attention",
+        "current": 68,
+        "target": 85,
+        "note": "Protected deep-work blocks per week"
+      },
+      {
+        "id": "civic",
+        "label": "Civic & Contribution",
+        "current": 70,
+        "target": 85,
+        "note": "Open data, volunteering, recurring giving"
+      }
+    ],
+    "milestones": [
+      {
+        "id": "d1",
+        "category": "Financial",
+        "title": "Reach 1st emergency fund target (sample)",
+        "done": false
+      },
+      {
+        "id": "d2",
+        "category": "Quant",
+        "title": "Review ETF real total expense ratio vs headline fee quarterly",
+        "done": false
+      },
+      {
+        "id": "d3",
+        "category": "Life",
+        "title": "Complete weekly deep-work and vitality review",
+        "done": true
+      },
+      {
+        "id": "d4",
+        "category": "OSS",
+        "title": "Export encrypted/local JSON backup to personal storage",
+        "done": true
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "openquant-ai",
+      "visibility": "Public",
+      "category": "Quant",
+      "stack": "Python / Rust / Lean 4",
+      "desc": "Multi-factor, Risk Parity, HRP, HMM regime toolkit with Lean 4 algebraic checks",
+      "url": "https://github.com/ohhyeongeun/openquant-ai"
+    },
+    {
+      "name": "quantfactor-ai",
+      "visibility": "Public",
+      "category": "Quant",
+      "stack": "Python",
+      "desc": "10-factor portfolio engine, CLI & web studio",
+      "url": "https://github.com/ohhyeongeun/quantfactor-ai"
+    },
+    {
+      "name": "quant-portfolio-audit",
+      "visibility": "Public",
+      "category": "Quant",
+      "stack": "Python (Apache-2.0)",
+      "desc": "NumPy-only HHI, VaR/CVaR, walk-forward audit CLI",
+      "url": "https://github.com/ohhyeongeun/quant-portfolio-audit"
+    },
+    {
+      "name": "kfair",
+      "visibility": "Public",
+      "category": "Governance",
+      "stack": "Python (MIT)",
+      "desc": "Open-source financial AI risk & governance platform",
+      "url": "https://github.com/ohhyeongeun/kfair"
+    },
+    {
+      "name": "ecos-fiscal-research",
+      "visibility": "Public",
+      "category": "Macro",
+      "stack": "Python (MIT)",
+      "desc": "Sovereign debt r-g dynamics & Monte Carlo fan-chart simulator",
+      "url": "https://github.com/ohhyeongeun/ecos-fiscal-research"
+    },
+    {
+      "name": "life-observatory-kr",
+      "visibility": "Public",
+      "category": "Life Capital",
+      "stack": "JavaScript (MIT)",
+      "desc": "Macro, wealth, time actuarial, health & relationship dashboard",
+      "url": "https://github.com/ohhyeongeun/life-observatory-kr"
+    },
+    {
+      "name": "calibration-trainer-oss",
+      "visibility": "Public",
+      "category": "Decision",
+      "stack": "Python (MIT)",
+      "desc": "Brier score decomposition & judgment calibration trainer",
+      "url": "https://github.com/ohhyeongeun/calibration-trainer-oss"
+    }
+  ]
+}

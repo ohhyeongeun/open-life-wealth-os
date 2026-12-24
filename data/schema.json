@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Life Wealth OS Snapshot Schema",
+  "type": "object",
+  "required": [
+    "meta",
+    "summary",
+    "liquidityTiers",
+    "allocations",
+    "etfs",
+    "stressScenarios",
+    "nonFinancial",
+    "modules"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "mode",
+        "title",
+        "currency"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "totalFinancial",
+        "tierA_Cash",
+        "goal1",
+        "monthlyFixedNet"
+      ]
+    },
+    "liquidityTiers": {
+      "type": "array"
+    },
+    "allocations": {
+      "type": "array"
+    },
+    "etfs": {
+      "type": "array"
+    },
+    "stressScenarios": {
+      "type": "array"
+    },
+    "nonFinancial": {
+      "type": "object",
+      "required": [
+        "dimensions",
+        "milestones"
+      ]
+    },
+    "modules": {
+      "type": "array"
+    }
+  }
+}
