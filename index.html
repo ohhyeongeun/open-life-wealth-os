@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; connect-src 'self'; font-src 'self' https://fonts.gstatic.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
   <title>Open Life Wealth OS — Demo Template (MIT)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -293,6 +295,24 @@
   </footer>
 
   <script>
+    function esc(v) {
+      return String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+    function safeUrl(url) {
+      try {
+        const parsed = new URL(String(url || ""), location.href);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+      } catch (_) {}
+      return "#";
+    }
+    function safeColor(c) {
+      return /^#[0-9a-fA-F]{3,8}$/.test(String(c ?? "").trim()) ? String(c).trim() : "#4f46e5";
+    }
     let DEFAULT_DATA = null;
     const DATA_URL = './data/demo.json';
     const STORAGE_KEY = 'life_wealth_os_state_public';
@@ -394,13 +414,13 @@
         const p = (t.amount / totalLiq) * 100;
         return `<div>
           <div class="flex justify-between text-xs mb-1">
-            <span class="font-semibold text-slate-800">${t.tier} · ${t.label}</span>
-            <span class="font-bold text-slate-900">${fmtKRW(t.amount)} <span class="text-slate-400 font-normal">(${p.toFixed(1)}%)</span></span>
+            <span class="font-semibold text-slate-800">${esc(t.tier)} · ${esc(t.label)}</span>
+            <span class="font-bold text-slate-900">${esc(fmtKRW(t.amount))} <span class="text-slate-400 font-normal">(${p.toFixed(1)}%)</span></span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2">
-            <div class="h-2 rounded-full" style="width:${Math.max(1.5, p).toFixed(1)}%; background:${t.color}"></div>
+            <div class="h-2 rounded-full" style="width:${Math.max(1.5, p).toFixed(1)}%; background:${safeColor(t.color)}"></div>
           </div>
-          <div class="text-[11px] text-slate-500 mt-0.5">${t.note}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${esc(t.note)}</div>
         </div>`;
       }).join('');
 
@@ -457,7 +477,7 @@
           </tr></thead>
           <tbody class="divide-y divide-slate-100">
             ${state.stressScenarios.map(sc => `<tr>
-              <td class="py-1.5 text-slate-700">${sc.name}</td>
+              <td class="py-1.5 text-slate-700">${esc(sc.name)}</td>
               <td class="py-1.5 text-right text-slate-600">${(sc.fundShock*100).toFixed(0)}%</td>
               <td class="py-1.5 text-right text-slate-600">${(sc.etfShock*100).toFixed(0)}%</td>
               <td class="py-1.5 text-right font-semibold ${sc.delta >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtKRW(sc.delta)} (${sc.pct.toFixed(2)}%)</td>
@@ -563,7 +583,7 @@
         const breach = Math.abs(drift) > band;
         const buyAlloc = sumShort > 0 ? (shortfalls[i] / sumShort) * newCash : 0;
         return `<tr>
-          <td class="py-2 pr-3"><div class="font-semibold text-slate-900">${e.name}</div><div class="text-[10px] text-slate-500">${e.ticker} · ${e.role}</div></td>
+          <td class="py-2 pr-3"><div class="font-semibold text-slate-900">${esc(e.name)}</div><div class="text-[10px] text-slate-500">${esc(e.ticker)} · ${esc(e.role)}</div></td>
           <td class="py-2 px-2 text-right font-medium">${fmtKRW(e.value)}</td>
           <td class="py-2 px-2 text-right">${(w*100).toFixed(2)}%</td>
           <td class="py-2 px-2 text-right">${(e.target*100).toFixed(1)}%</td>
@@ -606,11 +626,11 @@
       wrap.innerHTML = dims.map((d, i) => `
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <span class="font-semibold text-slate-800">${d.label}</span>
-            <span class="font-bold text-indigo-600"><span id="dimVal-${i}">${d.current}</span> / ${d.target}</span>
+            <span class="font-semibold text-slate-800">${esc(d.label)}</span>
+            <span class="font-bold text-indigo-600"><span id="dimVal-${i}">${esc(d.current)}</span> / ${esc(d.target)}</span>
           </div>
-          <input type="range" min="0" max="100" value="${d.current}" data-dim-idx="${i}" class="life-slider w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
-          <div class="text-[11px] text-slate-500 mt-0.5">${d.note}</div>
+          <input type="range" min="0" max="100" value="${esc(d.current)}" data-dim-idx="${i}" class="life-slider w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+          <div class="text-[11px] text-slate-500 mt-0.5">${esc(d.note)}</div>
         </div>
       `).join('');
 
@@ -640,8 +660,8 @@
         <li class="py-2.5 flex items-center justify-between gap-3">
           <label class="flex items-center gap-2.5 cursor-pointer min-w-0">
             <input type="checkbox" data-ms-idx="${i}" ${ms.done ? 'checked' : ''} class="ms-check w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${ms.category}</span>
-            <span class="text-xs ${ms.done ? 'line-through text-slate-400' : 'text-slate-800'} truncate">${ms.title}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${esc(ms.category)}</span>
+            <span class="text-xs ${ms.done ? 'line-through text-slate-400' : 'text-slate-800'} truncate">${esc(ms.title)}</span>
           </label>
           <button data-ms-del="${i}" class="ms-del text-[11px] text-slate-400 hover:text-rose-600 px-1.5">✕</button>
         </li>
@@ -669,13 +689,13 @@
       const mods = state.modules || [];
       document.getElementById('moduleCountBadge').textContent = `${mods.length} connected repositories`;
       document.getElementById('modulesGrid').innerHTML = mods.map(m => `
-        <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="block rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm p-4 transition">
+        <a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener noreferrer" class="block rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm p-4 transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-xs text-slate-900 truncate">${m.name}</span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${m.visibility === 'Private' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">${m.visibility}</span>
+            <span class="font-bold text-xs text-slate-900 truncate">${esc(m.name)}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${m.visibility === 'Private' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">${esc(m.visibility)}</span>
           </div>
-          <div class="text-[10px] font-medium text-indigo-600 mt-1">${m.category} · ${m.stack}</div>
-          <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">${m.desc}</p>
+          <div class="text-[10px] font-medium text-indigo-600 mt-1">${esc(m.category)} · ${esc(m.stack)}</div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">${esc(m.desc)}</p>
         </a>
       `).join('');
     }
