@@ -1,0 +1,21 @@
+# Local secrets & credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Local personal snapshots (NEVER commit real financial data)
+data/snapshot*.json
+data/*.local.json
